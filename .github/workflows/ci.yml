@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.17"
+      - run: uv sync --group dev --locked
+      - run: uv run ruff check src tests scripts
+      - run: uv run pytest -q
+      - name: smoke inference
+        run: uv run pytest -v --durations=0 tests/test_smoke_inference.py
+      - run: cd weights && shasum -a 256 -c ../docs/weights.sha256
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: docker build --tag fusion-eq:ci .

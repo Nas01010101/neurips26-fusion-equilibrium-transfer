@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAST to one atom</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..700&display=swap" rel="stylesheet">
+<style>
+/* One dark look: the figure is a lit scene on #0a0c10. */
+:root { color-scheme: dark; --bg: #0a0c10; --panel: #11141b; --fg: #f4f5f7; --muted: #b0b7c4; --accent: #f062b2; --accent-fill: #b81d75; --line: #232834;
+  --sans: "Google Sans Flex", Arial, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--sans); }
+#view { position: fixed; inset: 0; background: var(--bg); }
+#view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#view.failed::after { content: "This figure needs WebGL."; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+header { position: fixed; top: 0; left: 0; right: 0; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px; pointer-events: none; z-index: 2; }
+header a { pointer-events: auto; color: var(--muted); text-decoration: none; font-size: 14px; }
+header a:hover, header a:focus-visible { color: var(--fg); }
+#card { position: fixed; left: max(16px, env(safe-area-inset-left)); top: 56px; width: min(400px, calc(100% - 32px)); background: var(--panel);
+  padding: 18px 20px; border-radius: 10px; border: 1px solid var(--line); z-index: 2; }
+#card h1 { margin: 0 0 8px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+#text { margin: 0; font-size: 15px; color: var(--muted); }
+#text sub, #text sup { font-size: 0.72em; }
+#refs { margin-top: 12px; font-size: 13px; color: var(--muted); }
+#refs summary { cursor: pointer; color: var(--fg); }
+#refs summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#refs ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; max-height: 40vh; overflow-y: auto; }
+#refs a { color: var(--accent); }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: #0a0c10; border-top: 1px solid var(--line); display: grid; gap: 8px; z-index: 2; }
+.row { display: flex; align-items: center; gap: 12px; }
+#width { font: 500 20px var(--sans); font-variant-numeric: tabular-nums; min-width: 7ch; }
+#width small { display: block; font: 400 12px var(--sans); color: var(--muted); }
+input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); direction: rtl; min-height: 44px; }
+button { font: 500 14px var(--sans); color: var(--fg); background: #1a1e28; border: 1px solid #2b3240; border-radius: 999px; padding: 8px 14px; min-height: 38px; cursor: pointer; }
+button:hover { background: #262c3a; }
+button#dive { background: var(--accent-fill); border-color: var(--accent-fill); color: #ffffff; }
+button#dive:hover { background: #c92682; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#ruler { display: flex; gap: 2px; font-size: 12px; color: var(--muted); }
+#ruler span { padding: 4px 6px; background: #141720; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; border-radius: 3px; }
+#ruler span.on { background: var(--accent-fill); color: #ffffff; }
+@media (max-width: 640px) { #card { top: auto; bottom: 132px; max-height: 34vh; overflow-y: auto; } #text { font-size: 14px; } #ruler { display: none; }
+  .row { flex-wrap: wrap; } #s { order: 5; flex-basis: 100%; } #width { margin-right: auto; } }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<header><span></span><a href="index.html">Back to the project page</a></header>
+<section id="card"><h1 id="title" aria-live="polite">MAST, cut open</h1><p id="text"></p>
+  <details id="refs"><summary>Sources</summary><ol>
+    <li>M. Gryaznevich, "Recent results from MAST", IEEJ Trans. FM 125(11), 881 (2005). Vessel 4.0 m by 4.4 m.</li>
+    <li>K. G. McClements and M. J. Hole, Phys. Plasmas 19, 072514 (2012), <a href="https://doi.org/10.1063/1.4737605">doi:10.1063/1.4737605</a>. 12 toroidal-field limbs at R = 2.09 m; B = 0.52 T at R = 0.85 m.</li>
+    <li>T. Farley, "Analysis of plasma filaments with fast visible imaging in MAST", PhD thesis, University of Liverpool (2019). D<sub>α</sub> emission ends just inside the separatrix; ionisation length there about 1 cm.</li>
+    <li>MAST shot 28348, t = 140 ms, Thomson scattering T<sub>e</sub> and n<sub>e</sub> from the challenge starter-kit inputs.</li>
+    <li>J. D. Huba, NRL Plasma Formulary, Naval Research Laboratory. Larmor radius, gyro-frequency, Debye length.</li>
+    <li>W. Morris, "MAST: the spherical tokamak", Europhysics News 29(6), 233 (1998), <a href="https://www.europhysicsnews.org/articles/epn/pdf/1998/06/epn19982906p233.pdf">pdf</a>. Centre column of 24 wedge-shaped conductors and the solenoid; sliding joints at the rod ends.</li>
+    <li>A. Sykes et al., "First results from MAST", IAEA Fusion Energy Conference 2000, OV4/1, <a href="https://www-pub.iaea.org/MTCD/publications/PDF/csp_008c/pdf/ov4_1.pdf">pdf</a>. PF coils inside the vessel, in conducting coil cases.</li>
+  </ol><p>Not from drawings: case material (stainless assumed) and its 6 mm wall, tile size, limb and arm cross-sections, rod and crown dimensions, vessel wall thickness, coil turn pitch (12.5 mm). Ports are not drawn. Gryaznevich [1] gives 16 TF limbs; we follow the 12 in [2].</p></details></section>
+<div id="bar">
+  <div class="row">
+    <div id="width"><span id="wv">2 m</span><small>across the view</small></div>
+    <input id="s" type="range" aria-label="Zoom, log10 of view width in metres">
+    <button id="out" aria-label="Zoom out one level">Out</button>
+    <button id="in" aria-label="Zoom in one level">In</button>
+    <button id="dive">Zoom to the atom</button>
+  </div>
+  <div id="ruler"></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="zoom.js"></script>
+</body>
+</html>

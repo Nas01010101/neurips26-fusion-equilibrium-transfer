@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinEq: Label-Free Tokamak Equilibria Across Machines</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A free-boundary Grad-Shafranov solver with a DIII-D current closure and label-free synthetic-twin adaptation reconstructs MAST equilibria without MAST labels. Joint third in NeurIPS 2026 FusionEC-26 Challenge 2.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TwinEq: Label-Free Tokamak Equilibria Across Machines">
+<meta property="og:description" content="Physics-first transfer from DIII-D to MAST with zero MAST equilibrium labels. Joint third in Challenge 2 of the NeurIPS 2026 Fusion Equilibrium Challenge.">
+<meta property="og:image" content="https://nas01010101.github.io/neurips26-fusion-equilibrium-transfer/figures/twineq-transfer.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="col pad top">
+  <h1>TwinEq: Label-Free Tokamak Equilibria Across Machines</h1>
+  <p class="lede">DIII-D and MAST are tokamaks, fusion research devices that confine plasma with magnetic fields. TwinEq learned from DIII-D equilibrium reconstructions and predicted the magnetic structure of MAST plasmas using coil currents, plasma current and laser measurements, with no MAST labels.</p>
+  <p class="byline">Anas Elghoudane · Université de Montréal · Team nas_2242</p>
+  <ul class="links">
+    <li><a class="primary" href="paper.pdf">Technical report (12 pp.)</a></li>
+    <li><a href="METHODS.pdf">Methods report</a></li>
+    <li><a href="https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer">Code &amp; weights</a></li>
+    <li><a href="https://fusion-equilibrium-challenge.sophelio.io/results/">Official results</a></li>
+  </ul>
+  <div class="facts" role="list" aria-label="Key outcome figures">
+    <div class="fact" role="listitem"><strong>G = 0.864053</strong><span>Joint third in Challenge 2</span></div>
+    <div class="fact" role="listitem"><strong>0 MAST labels</strong><span>Equilibrium labels used in the submitted MAST models</span></div>
+    <div class="fact" role="listitem"><strong>0 GPU-hours</strong><span>2 h 41 min train on one laptop CPU</span></div>
+    <div class="fact" role="listitem"><strong>1,205 shots</strong><span>Blind private MAST test (68,373 frames)</span></div>
+  </div>
+</header>
+
+<main>
+<figure class="wide pad" id="fig1">
+  <video id="transfer-replay" class="transfer-view" width="1500" height="940" controls muted playsinline loop preload="metadata"
+         poster="figures/twineq-transfer.webp" aria-describedby="transfer-caption">
+    <source src="figures/twineq-transfer.mp4" type="video/mp4">
+    <a href="figures/twineq-transfer.mp4">Download the DIII-D to MAST replay</a>
+  </video>
+  <figcaption id="transfer-caption"><b>Figure 1. Plasma reconstruction across two tokamaks.</b>
+    Blue shows plasma shapes reconstructed from measurements at DIII-D in San Diego, California. Pink shows 58 predictions for a discharge at MAST in Culham, Oxfordshire.
+    Each clock follows its own discharge. Moving highlights illustrate rotation around the torus. <a href="#fig-machines">Matching cross-sections in Figure 2.</a>
+    Rendered in Blender (Cycles) from the data, not drawn by hand: the blue surfaces are EFIT flux contours of DIII-D training shot 5201c7c69e, and the pink surfaces are our predicted flux surfaces for MAST private test shot 0000, both revolved about the machine axis. Coils come from the challenge input files and MAST design geometry (<code>scripts/transfer_scene.py</code>).
+    <a href="https://science.osti.gov/fes/Facilities/User-Facilities/DIII-D">DIII-D facility</a> ·
+    <a href="https://scientific-publications.ukaea.uk/wp-content/uploads/Published/POPVOL8p2101.pdf">MAST experiment</a></figcaption>
+</figure>
+
+<section class="col pad" aria-labelledby="why">
+  <h2 id="why">1. Problem: equilibrium reconstruction without magnetic probes</h2>
+  <p>Operating a tokamak requires knowing the plasma's exact magnetic geometry at every instant to control shape, wall clearance, and stability margins. Today that geometry is reconstructed by EFIT from arrays of magnetic probes and flux loops mounted around the vacuum vessel. As the <a href="https://fusion-equilibrium-challenge.sophelio.io/">FusionEC-26 organisers</a> note (<a href="https://arxiv.org/abs/2609.01750">Nakkina et al., 2026</a>), next-generation burning-plasma devices such as SPARC, ARC, and CFETR will expose those sensors to severe neutron damage, motivating equilibrium inference from external coil currents and laser-based Thomson scattering profiles alone.</p>
+  <p>Neural surrogates trained on thousands of EFIT reconstructions can already replace magnetic probes on a single archive, but a new reactor starts with no archive. Challenge 2 (Track 2) stress-tests strict zero-shot transfer: teams train on 7,041 labelled discharges from DIII-D (General Atomics, San Diego) and are evaluated blind on 1,205 discharges from MAST (UKAEA, Culham), with no MAST equilibrium labels permitted from any source.</p>
+  <p>For each EFIT time slice, an entry predicts the 2D poloidal flux ψ(R, Z) on a 65 × 65 grid together with two scalars that ψ alone does not fix—the edge safety factor q95, which also depends on the toroidal field, and normalised pressure βN, which depends on the plasma pressure. The scorer extracts the plasma boundary (LCFS) and seven derived physics quantities (R<sub>axis</sub>, Z<sub>axis</sub>, κ, δ<sub>top</sub>, δ<sub>bot</sub>, V, and internal inductance l<sub>i</sub>) directly from the submitted ψ, weighting S = 0.55 R²(ψ) + 0.15 R²(q95, βN) + 0.10 (1 − D<sub>LCFS</sub>) + 0.20 C. Challenge 2 ranks teams by G = max S<sub>MAST</sub> / max S<sub>DIII-D</sub>, setting G = 0 if S<sub>DIII-D</sub> &lt; 0.85.</p>
+</section>
+
+<section aria-labelledby="shift">
+  <div class="col pad">
+    <h2 id="shift">2. Domain shift from DIII-D to MAST</h2>
+    <p>The organisers’ direct-transfer baseline scored 0.83 SSIM on DIII-D and 0.10 on MAST. DIII-D is a conventional tokamak with 19 lumped coil rectangles, mostly single-null plasmas, and vertical/tangential Thomson chords. MAST is a compact spherical tokamak at half the major radius and aspect ratio, with 812 individual conductor elements feeding 10 P-coils plus a central solenoid, mostly double-null plasmas, opposite stored flux sign, and a horizontal midplane Thomson laser.</p>
+  </div>
+  <figure class="wide pad" id="fig-machines">
+    <video id="sections-replay" class="transfer-view" width="1500" height="940" controls muted playsinline loop preload="metadata"
+           poster="figures/twineq-sections.png" aria-describedby="sections-caption">
+      <source src="figures/twineq-sections.mp4" type="video/mp4">
+      <a href="figures/twineq-sections.mp4">Download the cross-section replay</a>
+    </video>
+    <figcaption id="sections-caption"><b>Figure 2. Poloidal cross-sections of the same two plasmas.</b>
+      A vertical plane through the machine axis intersects the nested magnetic surfaces. Each panel shows the positive-radius half of that plane at the same spatial scale.
+      Blue traces the DIII-D reconstruction and rose traces the MAST prediction. The outer contour marks the plasma boundary.
+      Both videos play in sync.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="method">
+  <div class="col pad">
+    <h2 id="method">3. Method: a free-boundary solve with two label-free corrections</h2>
+    <p>Coil layouts and vessel shapes differ between machines, but the Grad-Shafranov equation, the force balance between plasma pressure and magnetic field, is the same on both. We therefore compute each MAST equilibrium with a physics solver instead of asking a network trained on DIII-D to extrapolate: the measured coil currents give the vacuum field through their Green's functions, and the edge of the Thomson density profile places the plasma boundary.</p>
+    <p>The solver alone is biased, so two learned steps correct it, and neither sees a MAST equilibrium label. The <b>closure</b> predicts the exponent of the current profile from the Thomson profiles; it is trained on DIII-D, where EFIT gives the true profile. The <b>twin correction</b> estimates the solver's average error on MAST: we generate synthetic MAST equilibria whose answer is known by construction, run the solver on them, and learn the difference. Its strength in each flux mode is set by slopes fitted on the DIII-D bench, where EFIT gives the truth.</p>
+    <p>This places the method under physics-informed machine learning, but not as a physics-informed neural network (PINN): no Grad-Shafranov residual enters a training loss. Physics enters as the model itself (coil Green's functions, the free-boundary solve, coil force balance) and as the generator of the twin's training data. The learned parts are small: gradient-boosted trees for the closure and ridge regression for the twin.</p>
+  </div>
+  <figure class="wide pad" id="fig2">
+    <div class="scroll"><div class="svg-frame pipe">
+          <svg viewBox="0 0 740 168" role="img" aria-label="Interactive Track 2 pipeline: MAST inputs, vacuum flux, free-boundary solve, closure, twin correction, shift and scalars, output. Click any stage for details.">
+            <defs>
+              <marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="#5f6368"/>
+              </marker>
+            </defs>
+            <g id="pipe-d3d-bracket">
+              <path d="M 324 36 L 324 27 L 522 27 L 522 36" fill="none" stroke="#5f6368" stroke-width="1.4"/>
+              <text x="423" y="20" text-anchor="middle" font-size="11" font-weight="500" fill="#3c4043">closure target &amp; twin slopes fitted on DIII-D EFIT only</text>
+            </g>
+            <g class="pipe-node active" data-step="0" tabindex="0" role="button" aria-pressed="true">
+              <rect class="box" x="6" y="44" width="92" height="72" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1.2"/>
+              <text x="52" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">MAST inputs</text>
+              <text x="52" y="84" text-anchor="middle" font-size="9.5" fill="#5f6368">coils, Ip,</text>
+              <text x="52" y="98" text-anchor="middle" font-size="9.5" fill="#5f6368">Thomson</text>
+            </g>
+            <line x1="98" y1="80" x2="110" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="1" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="112" y="44" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
+              <text x="158" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Vacuum flux</text>
+              <text x="158" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">coil Green's</text>
+              <text x="158" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">functions</text>
+            </g>
+            <line x1="204" y1="80" x2="216" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="2" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="218" y="44" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
+              <text x="264" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#202124">Grad-Shafranov</text>
+              <text x="264" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">free boundary,</text>
+              <text x="264" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">Thomson edge</text>
+            </g>
+            <line x1="310" y1="80" x2="322" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="3" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="324" y="44" width="92" height="72" rx="8" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1.3"/>
+              <text x="370" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Closure</text>
+              <text x="370" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">profile</text>
+              <text x="370" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">exponent α</text>
+            </g>
+            <line x1="416" y1="80" x2="428" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="4" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="430" y="44" width="92" height="72" rx="8" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1.3"/>
+              <text x="476" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#202124">Twin correction</text>
+              <text x="476" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">synthetic</text>
+              <text x="476" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">equilibria</text>
+            </g>
+            <line x1="522" y1="80" x2="534" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="5" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="536" y="44" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
+              <text x="582" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Shift &amp; scalars</text>
+              <text x="582" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">zero coil force,</text>
+              <text x="582" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">q95 &amp; βN</text>
+            </g>
+            <line x1="628" y1="80" x2="640" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="5" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="642" y="44" width="92" height="72" rx="8" fill="#202124" stroke="#202124" stroke-width="1.2"/>
+              <text x="688" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Output</text>
+              <text x="688" y="84" text-anchor="middle" font-size="9.5" fill="#dadce0">ψ on 65×65,</text>
+              <text x="688" y="98" text-anchor="middle" font-size="9.5" fill="#dadce0">q95, βN</text>
+            </g>
+            <rect x="8" y="138" width="12" height="12" rx="3" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1"/>
+            <text x="26" y="148" font-size="11" fill="#5f6368">physics solver (no labels)</text>
+            <rect x="172" y="138" width="12" height="12" rx="3" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1"/>
+            <text x="190" y="148" font-size="11" fill="#5f6368">learned correction (zero MAST labels)</text>
+            <text x="732" y="148" text-anchor="end" font-size="11" fill="#5f6368">click any stage to inspect</text>
+          </svg>
+    </div></div>
+    <div class="pipe-detail" aria-live="polite">
+      <div class="pipe-head">
+        <div class="pipe-head-left">
+          <h3 id="pipe-title">MAST &amp; DIII-D inputs</h3>
+          <span class="pipe-tag" id="pipe-tag" data-kind="inputs">Zero MAST labels</span>
+        </div>
+        <div class="pipe-nav">
+          <span id="pipe-count">Step 1 of 6</span>
+          <button type="button" id="pipe-prev" disabled>Previous</button>
+          <button type="button" id="pipe-next">Next</button>
+        </div>
+      </div>
+      <div class="pipe-metric" id="pipe-metric">1,205 private MAST shots · 5,622 DIII-D train shots</div>
+      <p class="pipe-copy" id="pipe-what"></p>
+      <p class="pipe-sub" id="pipe-detail"></p>
+    </div>
+    <figcaption><b>Figure 3. MAST pipeline.</b> Click any stage or step through with Previous/Next. The twin ridge model trains only on synthetic equilibria generated from MAST test inputs.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="bench">
+  <div class="col pad">
+    <h2 id="bench">4. Validation on a labelled DIII-D bench</h2>
+    <p>Because MAST labels are withheld, every pipeline change was evaluated on a DIII-D analogue bench of 300 labelled training shots using the exact competition scorer. A step entered a Final only if its paired shot-bootstrap gain cleared Bonferroni-corrected α = 0.01 across 57 comparisons. On this bench, the learned current-profile closure recovers about 40% of the gap between the 4-pass solve (0.563; the default solve scores 0.543) and the single-parameter oracle-α ceiling (0.578), while the synthetic-twin correction breaks well past that parametric ceiling (to 0.621–0.627) by correcting non-parametric shape, coil, and edge residuals.</p>
+  </div>
+  <figure class="wide pad" id="fig3">
+    <div class="scroll"><img class="plot" src="figures/flux_surfaces.webp" decoding="async" width="2052" height="1147" loading="lazy" alt="Flux surface contours for three DIII-D bench shots: EFIT reference, physics solve alone, and Final 1 pipeline."></div>
+    <figcaption><b>Figure 4a. Flux-surface recovery on three DIII-D bench shots.</b> Black solid curves show the EFIT ground truth, blue dashed curves the bare physics solve, and orange dashed curves the Final 1 pipeline (closure + per-mode twin + vertical shift) at ψN = 0.25, 0.50, 0.75, and the thick plasma edge.</figcaption>
+  </figure>
+  <figure class="wide pad" id="fig4">
+    <div class="scroll"><div class="svg-frame white bench">
+      <svg viewBox="0 0 940 426" role="img" aria-label="DIII-D 300-shot bench score by pipeline stage, from 0.543 for the default solve through the oracle-alpha ceiling at 0.578 up to 0.627 for Final 1, with 95% shot-bootstrap intervals.">
+        <!-- Grid lines: x(S) = 420 + (S - 0.52) / 0.13 * 460 -->
+        <line x1="490.8" y1="34" x2="490.8" y2="366" stroke="#f1f3f4" stroke-width="1"/>
+        <line x1="561.5" y1="34" x2="561.5" y2="366" stroke="#f1f3f4" stroke-width="1"/>
+        <line x1="632.3" y1="34" x2="632.3" y2="366" stroke="#f1f3f4" stroke-width="1"/>
+        <line x1="703.1" y1="34" x2="703.1" y2="366" stroke="#f1f3f4" stroke-width="1"/>
+        <line x1="773.8" y1="34" x2="773.8" y2="366" stroke="#f1f3f4" stroke-width="1"/>
+        <line x1="844.6" y1="34" x2="844.6" y2="366" stroke="#f1f3f4" stroke-width="1"/>
+
+        <!-- Baseline and Oracle-alpha reference lines -->
+        <line x1="500.0" y1="34" x2="500.0" y2="366" stroke="#9aa0a6" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="500.0" y="24" text-anchor="middle" font-size="11.5" fill="#5f6368">baseline (0.543)</text>
+
+        <line x1="623.8" y1="34" x2="623.8" y2="366" stroke="#1a73e8" stroke-width="1.3" stroke-dasharray="4 4"/>
+        <text x="623.8" y="24" text-anchor="middle" font-size="11.5" font-weight="500" fill="#1a73e8">oracle α ceiling (0.578)</text>
+
+        <line x1="430" y1="366" x2="890" y2="366" stroke="#dadce0" stroke-width="1.2"/>
+
+        <!-- Row 1: sym 0.5426 [0.5325, 0.5523] -->
+        <text x="406" y="64" text-anchor="end" font-size="14" fill="#3c4043">Default 8-pass physics solve</text>
+        <line x1="464.2" y1="59" x2="534.3" y2="59" stroke="#dadce0" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="500.0" cy="59" r="5" fill="#5f6368" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="546" y="64" font-size="13.5" fill="#3c4043">0.543</text>
+
+        <!-- Row 2: iter4 0.5630 [0.5560, 0.5708] -->
+        <text x="406" y="108" text-anchor="end" font-size="14" fill="#3c4043">+ 4-pass physics solve</text>
+        <line x1="547.4" y1="103" x2="599.8" y2="103" stroke="#d2e3fc" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="572.2" cy="103" r="5" fill="#1a73e8" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="611" y="108" font-size="13.5" fill="#3c4043">0.563</text>
+
+        <!-- Row 3: clo4 0.5689 [0.5592, 0.5781] -->
+        <text x="406" y="152" text-anchor="end" font-size="14" fill="#3c4043">+ learned current closure (α)</text>
+        <line x1="558.7" y1="147" x2="625.6" y2="147" stroke="#d2e3fc" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="593.0" cy="147" r="5" fill="#1a73e8" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="637" y="152" font-size="13.5" fill="#3c4043">0.569</text>
+
+        <!-- Row 4: twin_b75pv 0.6042 [0.6013, 0.6162] -->
+        <text x="406" y="196" text-anchor="end" font-size="14" fill="#3c4043">Solve + blended twin + vertical shift</text>
+        <line x1="707.7" y1="191" x2="760.4" y2="191" stroke="#d2e3fc" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="717.9" cy="191" r="5" fill="#1a73e8" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="772" y="196" font-size="13.5" fill="#3c4043">0.604</text>
+
+        <!-- Row 5: Final 3 clo4_b75pv 0.6109 [0.6027, 0.6237] -->
+        <text x="406" y="244" text-anchor="end" font-size="14" font-weight="500" fill="#202124">+ closure = Final 3 (blended twin)</text>
+        <line x1="712.6" y1="239" x2="786.9" y2="239" stroke="#f6c7da" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="741.6" cy="239" r="5.5" fill="#b8255f" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="798" y="244" font-size="14" font-weight="600" fill="#b8255f">0.611</text>
+
+        <!-- Row 6: Final 2 twin_mpv 0.6211 [0.6084, 0.6349] -->
+        <text x="406" y="288" text-anchor="end" font-size="14" font-weight="500" fill="#202124">Solve + per-mode twin + shift = Final 2</text>
+        <line x1="732.8" y1="283" x2="826.6" y2="283" stroke="#f6c7da" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="777.7" cy="283" r="5.5" fill="#b8255f" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="838" y="288" font-size="14" font-weight="600" fill="#b8255f">0.621</text>
+
+        <!-- Row 7: Final 1 clo4_mpv 0.6272 [0.6141, 0.6404] -->
+        <text x="406" y="332" text-anchor="end" font-size="14" font-weight="500" fill="#202124">+ closure = Final 1 (per-mode twin)</text>
+        <line x1="753.0" y1="327" x2="846.0" y2="327" stroke="#f6c7da" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="799.3" cy="327" r="5.5" fill="#b8255f" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="858" y="332" font-size="14" font-weight="600" fill="#b8255f">0.627</text>
+
+        <!-- X-axis ticks -->
+        <g fill="#5f6368" font-size="13" text-anchor="middle">
+          <line x1="490.8" y1="366" x2="490.8" y2="372" stroke="#5f6368"/><text x="490.8" y="388">0.54</text>
+          <line x1="561.5" y1="366" x2="561.5" y2="372" stroke="#5f6368"/><text x="561.5" y="388">0.56</text>
+          <line x1="632.3" y1="366" x2="632.3" y2="372" stroke="#5f6368"/><text x="632.3" y="388">0.58</text>
+          <line x1="703.1" y1="366" x2="703.1" y2="372" stroke="#5f6368"/><text x="703.1" y="388">0.60</text>
+          <line x1="773.8" y1="366" x2="773.8" y2="372" stroke="#5f6368"/><text x="773.8" y="388">0.62</text>
+          <line x1="844.6" y1="366" x2="844.6" y2="372" stroke="#5f6368"/><text x="844.6" y="388">0.64</text>
+          <text x="660" y="414" font-size="13.5" fill="#3c4043">Composite score S on 300 DIII-D bench shots (mean and 95% CI)</text>
+        </g>
+      </svg>
+    </div></div>
+    <div class="table-card">
+      <div class="table-wrap" style="border-top:0">
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th>Final entry</th>
+              <th class="wrap">MAST pipeline</th>
+              <th>Bench S</th>
+              <th>Bench ΔS [95% CI]</th>
+              <th>MAST Te check [95% CI]</th>
+              <th>Projected G</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="m-mast">Final 1 (#1011418)</td>
+              <td class="wrap">Closure + per-mode twin + shift</td>
+              <td class="num-hi">0.6272</td>
+              <td>+0.0847 [+0.072, +0.098]</td>
+              <td>+0.0036 [+0.0015, +0.0059]</td>
+              <td>0.935 (0.950*)</td>
+            </tr>
+            <tr>
+              <td class="m-mast">Final 2 (#1011432)</td>
+              <td class="wrap">Per-mode twin + shift (βN win 13)</td>
+              <td class="num-hi">0.6211</td>
+              <td>+0.0785 [+0.066, +0.092]</td>
+              <td>+0.0017 [+0.0002, +0.0031]</td>
+              <td>0.929<sup>†</sup> (0.943*)</td>
+            </tr>
+            <tr>
+              <td class="m-mast">Final 3 (#1011437)</td>
+              <td class="wrap">Closure + blended twin + shift</td>
+              <td class="num-hi">0.6109</td>
+              <td>+0.0684 [+0.059, +0.081]</td>
+              <td>+0.0010 [−0.0008, +0.0028]</td>
+              <td>0.917 (0.931*)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figcaption><b>Figure 4b. Stage-by-stage bench ablation and the three submitted Finals.</b> Bars show 20,000-draw shot-bootstrap 95% intervals on 300 labelled DIII-D shots (twin mode slopes are 2-fold cross-fitted by bench half, but the Finals were chosen on these same shots, so the selection is in-sample). Blue dashed line: oracle-α ceiling. On the label-free MAST midplane Te monotonicity check (positive is worse), only Final 3's CI includes zero. †Not recorded at selection; recomputed from 0.943 with the selection-time anchor. *Values after the 25 October 2026 DIII-D anchor correction (0.8632 vs. 0.8766 at selection).</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="results">
+  <div class="col pad">
+    <h2 id="results">5. Results and the transfer gap</h2>
+    <p>The organisers ranked us joint third with <b>G = 0.864053</b>, from MAST S = 0.743107 and DIII-D S = 0.860025. The leaderboard gives the best score per team, so the three submissions’ MAST scores are unknown. Shrinking the DIII-D scalar predictions raised G at a fixed MAST score, provided DIII-D cleared the 0.85 cutoff.</p>
+  </div>
+  <figure class="wide pad" id="fig5">
+    <div class="scroll"><div class="svg-frame white dual">
+      <svg viewBox="0 0 960 310" role="img" aria-label="Two-panel analysis: Left panel shows DIII-D validation S and 40-shot subset range across shrink factor lambda versus the 0.85 eligibility gate. Right panel compares Development anchor G (0.742), realised team G (0.864), and bench-projected G (0.935 to 0.950).">
+        <!-- Panel A: Denominator shrink trade-off -->
+        <text x="20" y="22" font-size="14" font-weight="600" fill="#202124">A. DIII-D denominator shrink vs. 0.85 eligibility gate</text>
+        <text x="20" y="39" font-size="12" fill="#5f6368">200 held-out shots (line) and five 40-shot subsets (shaded range)</text>
+
+        <!-- Plot area A: x in [68, 418], y in [52, 248], S in [0.82, 0.92] -->
+        <line x1="68" y1="52" x2="418" y2="52" stroke="#f1f3f4"/>
+        <line x1="68" y1="91.2" x2="418" y2="91.2" stroke="#f1f3f4"/>
+        <line x1="68" y1="130.4" x2="418" y2="130.4" stroke="#f1f3f4"/>
+        <line x1="68" y1="169.6" x2="418" y2="169.6" stroke="#f1f3f4"/>
+        <line x1="68" y1="208.8" x2="418" y2="208.8" stroke="#f1f3f4"/>
+        <line x1="68" y1="248" x2="418" y2="248" stroke="#dadce0"/>
+        <line x1="68" y1="52" x2="68" y2="248" stroke="#dadce0"/>
+
+        <!-- 0.85 gate line at y = 189.2 -->
+        <rect x="68" y="189.2" width="350" height="58.8" fill="#fce8f1" opacity="0.45"/>
+        <line x1="68" y1="189.2" x2="418" y2="189.2" stroke="#b8255f" stroke-width="1.3" stroke-dasharray="4 4"/>
+        <text x="74" y="204" font-size="11" font-weight="500" fill="#b8255f">G = 0 cliff (S &lt; 0.85)</text>
+
+        <!-- Shaded 40-shot min-max polygon across lam = 1.0, 0.7, 0.6, 0.5, 0.45, 0.4 -->
+        <polygon points="68,62.8 238,81.4 294.7,97.9 351.3,119.4 379.7,132.2 408,146.1 408,217.6 379.7,204.1 351.3,191.9 294.7,171.4 238,156.1 68,142.2" fill="#1a73e8" opacity="0.14"/>
+        <!-- Mean S polyline -->
+        <polyline points="68,85.1 238,103.2 294.7,119.2 351.3,140.4 379.7,152.9 408,166.7" fill="none" stroke="#1a73e8" stroke-width="2.2"/>
+        <circle cx="68" cy="85.1" r="3.5" fill="#1a73e8"/>
+        <circle cx="238" cy="103.2" r="3.5" fill="#1a73e8"/>
+        <circle cx="294.7" cy="119.2" r="3.5" fill="#1a73e8"/>
+        <circle cx="351.3" cy="140.4" r="3.5" fill="#1a73e8"/>
+        <circle cx="379.7" cy="152.9" r="3.5" fill="#1a73e8"/>
+        <circle cx="408" cy="166.7" r="5" fill="#b8255f" stroke="#ffffff" stroke-width="1.6"/>
+        <text x="398" y="156" text-anchor="end" font-size="11.5" font-weight="600" fill="#b8255f">shipped λ=0.4 (0.862)</text>
+        <text x="74" y="76" font-size="11" fill="#1a73e8">Ridge (0.903); MLP = 0.991</text>
+
+        <!-- Panel A axes labels -->
+        <g fill="#5f6368" font-size="11.5" text-anchor="end">
+          <text x="61" y="56">0.92</text>
+          <text x="61" y="95">0.90</text>
+          <text x="61" y="134">0.88</text>
+          <text x="61" y="173">0.86</text>
+          <text x="61" y="213">0.84</text>
+          <text x="61" y="252">0.82</text>
+        </g>
+        <g fill="#5f6368" font-size="11.5" text-anchor="middle">
+          <text x="68" y="266">1.0</text>
+          <text x="238" y="266">0.7</text>
+          <text x="295" y="266">0.6</text>
+          <text x="351" y="266">0.5</text>
+          <text x="408" y="266">0.4</text>
+          <text x="243" y="290" font-size="12.5" fill="#3c4043">Scalar shrink factor λ (stronger shrink →)</text>
+        </g>
+
+        <!-- Divider -->
+        <line x1="466" y1="16" x2="466" y2="294" stroke="#e8eaed" stroke-width="1"/>
+
+        <!-- Panel B: Projected vs Realised G -->
+        <text x="492" y="22" font-size="14" font-weight="600" fill="#202124">B. Bench projection vs. realised MAST transfer (G)</text>
+        <text x="492" y="39" font-size="12" fill="#5f6368">G = max S_MAST / max S_DIII-D across Development and Final</text>
+
+        <!-- Plot area B: x in [540, 910], G in [0.70, 0.98] -> x(G) = 540 + (G - 0.70)/0.28 * 370 -->
+        <line x1="540" y1="56" x2="540" y2="248" stroke="#f1f3f4"/>
+        <line x1="606.1" y1="56" x2="606.1" y2="248" stroke="#f1f3f4"/>
+        <line x1="672.1" y1="56" x2="672.1" y2="248" stroke="#f1f3f4"/>
+        <line x1="738.2" y1="56" x2="738.2" y2="248" stroke="#f1f3f4"/>
+        <line x1="804.3" y1="56" x2="804.3" y2="248" stroke="#f1f3f4"/>
+        <line x1="870.4" y1="56" x2="870.4" y2="248" stroke="#f1f3f4"/>
+        <line x1="540" y1="248" x2="925" y2="248" stroke="#dadce0"/>
+
+        <!-- Dev leaderboard bar 0.94 -> 857.1 -->
+        <line x1="857.1" y1="56" x2="857.1" y2="248" stroke="#9aa0a6" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="857.1" y="51" text-anchor="middle" font-size="11" fill="#5f6368">Dev bar (0.94)</text>
+
+        <!-- Row 1: Dev anchor c4 (0.742) -->
+        <rect x="540" y="74" width="55.2" height="18" rx="4" fill="#dadce0"/>
+        <text x="603" y="87" font-size="12.5" fill="#3c4043">0.742 · Dev anchor (c4)</text>
+
+        <!-- Row 2: Realised team best (0.864) -->
+        <rect x="540" y="118" width="216.8" height="22" rx="4" fill="#b8255f"/>
+        <text x="765" y="133" font-size="13" font-weight="600" fill="#b8255f">0.864 · Realised (Joint 3rd)</text>
+
+        <!-- Row 3: Final 3 projected (0.917 / 0.931) -->
+        <rect x="540" y="164" width="286.7" height="18" rx="4" fill="#d2e3fc"/>
+        <circle cx="845.2" cy="173" r="4.5" fill="#1a73e8"/>
+        <text x="548" y="177" font-size="11.5" font-weight="500" fill="#174ea6">Final 3 bench proj: 0.917 → 0.931*</text>
+
+        <!-- Row 4: Final 1 projected (0.935 / 0.950) -->
+        <rect x="540" y="204" width="310.5" height="18" rx="4" fill="#d2e3fc"/>
+        <circle cx="870.4" cy="213" r="4.5" fill="#1a73e8"/>
+        <text x="548" y="217" font-size="11.5" font-weight="500" fill="#174ea6">Final 1 bench proj: 0.935 → 0.950*</text>
+
+        <g fill="#5f6368" font-size="11.5" text-anchor="middle">
+          <text x="540" y="266">0.70</text>
+          <text x="606.1" y="266">0.75</text>
+          <text x="672.1" y="266">0.80</text>
+          <text x="738.2" y="266">0.85</text>
+          <text x="804.3" y="266">0.90</text>
+          <text x="870.4" y="266">0.95</text>
+          <text x="725" y="290" font-size="12.5" fill="#3c4043">Cross-machine transfer ratio G</text>
+        </g>
+      </svg>
+    </div></div>
+    <figcaption><b>Figure 5. Metric geometry and transfer gap.</b> (A) Pulling DIII-D q95 and βN toward training means lowers validation S from 0.903 to 0.862 at λ = 0.4, raising G while keeping 0.012 margin above the 0.85 cliff (though two of five 40-shot subsets dip to 0.835 and 0.849). (B) The blind Final G was 0.864 and the public Development G was 0.742. The Final score fell short of the 1:1 bench projection (0.935 at selection; dots show corrected-anchor projections 0.931 and 0.950). Our data cannot separate six candidate causes of the gap: single-null vs. double-null geometry, the MAST solenoid/vessel vacuum model, untested bench steps (edge, βN, smoothing, 0.65 fast-ion factor), index-space mode mapping, in-sample bench optimism, and fold/denominator variation.</figcaption>
+  </figure>
+</section>
+
+<section class="col pad" aria-labelledby="details">
+  <h2 id="details">6. Implementation details</h2>
+  <p>The free-boundary Picard solver uses a two-parameter toroidal current-density family normalised to the measured plasma current I<sub>p</sub>:</p>
+  <p class="eq">J(R, ψ<sub>N</sub>) = ( β<sub>0</sub> R/R<sub>0</sub> + (1 − β<sub>0</sub>) R<sub>0</sub>/R ) (1 − ψ<sub>N</sub>)<sup>α</sup></p>
+  <ul class="details">
+    <li><b>Free-boundary solve.</b> Four Picard passes with relaxation 0.5, up-down symmetrised on every pass, initialised from a Miller D-shape (κ = 1.8, δ = 0.4) anchored to the Thomson edges. Axis and boundary searches use the convex hull of the coil conductors, never the scorer's label-derived envelope.</li>
+    <li><b>Pressure share β<sub>0</sub> &amp; solenoid.</b> Per frame, β<sub>0</sub> ∈ {0, 0.1, …, 0.5} is selected to match the outer LCFS radius to the outermost Thomson channel whose 5-channel median density exceeds 0.3× its 90th percentile. The MAST solenoid column reads twice the FAIR-MAST level-2 current, so every Final uses scale 0.5.</li>
+    <li><b>Current-profile closure α.</b> Fixed at 1 without the closure. Five bagged gradient-boosted regressors trained on 1,500 DIII-D shots outside the bench predict log α from six physics features (inner Te/ne log-gradients, q<sub>cyl</sub>, β<sub>p</sub>, resistive-time-normalised time and ramp rate). Frames missing a feature keep α = 1 (7.7% in an 81-shot private sample).</li>
+    <li><b>Scalars q95 &amp; βN.</b> q95 is integrated on the solved flux; values outside [2, 25] are dropped, median-filtered over 5 frames, and neighbour-interpolated (falling back to IPB99 scaling only if a shot has no valid frame). βN is computed from area-averaged Thomson pressure p = 2 n<sub>e</sub> T<sub>e</sub> (T<sub>i</sub> = T<sub>e</sub> assumed), divided by B<sub>0</sub>²/2μ<sub>0</sub> and normalised by I<sub>p</sub>/(a B<sub>0</sub>), divided by 0.65 for an assumed 35% fast-ion share, and screened against [0.01, 10] and smoothed over 5 or 13 frames.</li>
+    <li><b>Synthetic twins &amp; mode mapping.</b> Twins randomise profile shape, β<sub>0</sub>, κ ∈ [1.4, 2.2], δ ∈ [0, 0.6], position, coil calibration, error field, and a 3 cm inward edge bias. Per-mode DIII-D slopes clipped to [0, 1] transfer to MAST PCA modes via squared basis cosine (an unvalidated index-space heuristic; Final 3 blends 75/25 with global slope 0.39).</li>
+    <li><b>Vertical shift &amp; smoothing.</b> Each frame's plasma flux shifts vertically (≤ 15 cm) to zero net coil force (eddy currents ignored), median-filtered over 5 frames. Plasma flux and q95 are smoothed over 5 frames; βN over 5 frames (Finals 1 and 3) or 13 frames (Final 2).</li>
+  </ul>
+</section>
+
+<section class="col pad" aria-labelledby="repro">
+  <h2 id="repro">7. Data use, compute and reproducibility</h2>
+  <p>From DIII-D we used only the public training split, divided by shot. From MAST we used the 1,205 private-test inputs, the 1,206 public-test inputs (smoothing cross-validation only), the shipped coil-conductor geometry, and MAST design geometry—with zero external datasets, zero pre-trained models, and zero MAST equilibrium labels in any Final. The organisers re-ran our shipped model and retrained it through our pipeline on 14 November 2026, confirming reproducibility and rules compliance. On an Apple M4 laptop (8 workers, 0 GPU-hours), training takes 2 h 41 min and regenerating one Final takes about 4 h 30 min.</p>
+<pre><code>make vendor setup test weights
+make data-train
+scripts/train.sh
+scripts/infer.sh 1</code></pre>
+  <p>Claude Code (Claude Opus 5 and Opus 5.5) and Gemini 3.8 Flash helped write the code and monitor training runs; the author reviewed every run, score and submission. Full disclosures are in <a href="METHODS.pdf">METHODS.pdf</a> and the <a href="paper.pdf">technical report</a>.</p>
+<pre><code>@misc{elghoudane2026fusionec,
+  title  = {{TwinEq}: Label-Free Tokamak Equilibria Across Machines},
+  author = {Elghoudane, Anas},
+  note   = {Team nas\_2242, joint 3rd place, Challenge 2, NeurIPS 2026 Fusion Equilibrium Challenge},
+  year   = {2026},
+  doi    = {10.5281/zenodo.24640999},
+  url    = {https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer}
+}</code></pre>
+</section>
+
+</main>
+
+<footer class="col pad">
+  <p>Team nas_2242 · NeurIPS 2026 Fusion Equilibrium Challenge, Challenge 2 · Workshop: Atlanta, 12 December 2026 · Code under MIT licence.</p>
+</footer>
+
+<script>
+  const views = [...document.querySelectorAll("video.transfer-view")];
+  function matchTime(from, to) {
+    if (to.readyState && Math.abs(from.currentTime - to.currentTime) > 0.04) {
+      to.currentTime = from.currentTime;
+    }
+  }
+  for (const [i, view] of views.entries()) {
+    const other = views[1-i];
+    view.addEventListener("play", () => {
+      if (other.paused) {
+        matchTime(view, other);
+        other.play().catch(() => {});
+      }
+    });
+    view.addEventListener("pause", () => {
+      other.pause();
+      matchTime(view, other);
+    });
+    view.addEventListener("seeked", () => matchTime(view, other));
+    view.addEventListener("ratechange", () => {
+      if (view.playbackRate !== other.playbackRate) other.playbackRate = view.playbackRate;
+    });
+  }
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    views[0].play().catch(() => {});
+  }
+</script>
+<script type="module" src="pipeline.js"></script>
+</body>
+</html>

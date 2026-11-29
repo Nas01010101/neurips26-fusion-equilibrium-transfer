@@ -1,0 +1,6 @@
+.venv
+runs
+data
+vendor
+.git
+docs/figures/

@@ -1,0 +1,25 @@
+{
+  "title": "TwinEq: Label-Free Tokamak Equilibria Across Machines",
+  "description": "Code, weights and reproduction commands for team nas_2242's entry to Challenge 2 of the NeurIPS 2026 Fusion Equilibrium Challenge (FusionEC-26), joint third place. Models are trained on DIII-D and predict MAST equilibria (poloidal flux, q95, normalised beta) without MAST labels, using a free-boundary Grad-Shafranov solve, a current-profile closure learned on DIII-D and a synthetic-twin correction.",
+  "version": "1.0.0",
+  "publication_date": "2026-11-30",
+  "license": "MIT",
+  "upload_type": "software",
+  "access_right": "open",
+  "keywords": [
+    "tokamak",
+    "plasma equilibrium",
+    "Grad-Shafranov",
+    "domain transfer",
+    "MAST",
+    "DIII-D",
+    "NeurIPS 2026 competition"
+  ],
+  "creators": [
+    {
+      "name": "Elghoudane, Anas",
+      "affiliation": "Université de Montréal",
+      "orcid": "0009-0001-8996-4484"
+    }
+  ]
+}

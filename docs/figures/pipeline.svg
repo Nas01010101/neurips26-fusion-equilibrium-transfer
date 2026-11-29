@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="713.52pt" height="121.801829pt" viewBox="0 0 713.52 121.801829" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-28T21:26:37.433471</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 121.801829 
+L 713.52 121.801829 
+L 713.52 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 16.601159 87.269817 
+L 95.707866 87.269817 
+Q 98.872134 87.269817 98.872134 84.105549 
+L 98.872134 40.333171 
+Q 98.872134 37.168902 95.707866 37.168902 
+L 16.601159 37.168902 
+Q 13.43689 37.168902 13.43689 40.333171 
+L 13.43689 84.105549 
+Q 13.43689 87.269817 16.601159 87.269817 
+z
+" clip-path="url(#p41c8621296)" style="fill: #f2f2f2"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 116.802988 87.269817 
+L 195.909695 87.269817 
+Q 199.073963 87.269817 199.073963 84.105549 
+L 199.073963 40.333171 
+Q 199.073963 37.168902 195.909695 37.168902 
+L 116.802988 37.168902 
+Q 113.63872 37.168902 113.63872 40.333171 
+L 113.63872 84.105549 
+Q 113.63872 87.269817 116.802988 87.269817 
+z
+" clip-path="url(#p41c8621296)" style="fill: #d9d9d9"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 102.98249 62.21936 
+Q 106.256367 62.21936 108.492506 62.21936 
+" clip-path="url(#p41c8621296)" style="fill: none; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 104.492506 59.71936 
+L 108.492506 62.21936 
+L 104.492506 64.71936 
+z
+" clip-path="url(#p41c8621296)" style="fill: #535353; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 217.004817 87.269817 
+L 296.111524 87.269817 
+Q 299.275793 87.269817 299.275793 84.105549 
+L 299.275793 40.333171 
+Q 299.275793 37.168902 296.111524 37.168902 
+L 217.004817 37.168902 
+Q 213.840549 37.168902 213.840549 40.333171 
+L 213.840549 84.105549 
+Q 213.840549 87.269817 217.004817 87.269817 
+z
+" clip-path="url(#p41c8621296)" style="fill: #d9d9d9"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 203.184319 62.21936 
+Q 206.458196 62.21936 208.694335 62.21936 
+" clip-path="url(#p41c8621296)" style="fill: none; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 204.694335 59.71936 
+L 208.694335 62.21936 
+L 204.694335 64.71936 
+z
+" clip-path="url(#p41c8621296)" style="fill: #535353; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 317.206646 87.269817 
+L 396.313354 87.269817 
+Q 399.477622 87.269817 399.477622 84.105549 
+L 399.477622 40.333171 
+Q 399.477622 37.168902 396.313354 37.168902 
+L 317.206646 37.168902 
+Q 314.042378 37.168902 314.042378 40.333171 
+L 314.042378 84.105549 
+Q 314.042378 87.269817 317.206646 87.269817 
+z
+" clip-path="url(#p41c8621296)" style="fill: #ffffff; stroke-dasharray: 3.3,2.2; stroke-dashoffset: 0; stroke: #535353; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 303.386148 62.21936 
+Q 306.660025 62.21936 308.896164 62.21936 
+" clip-path="url(#p41c8621296)" style="fill: none; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 304.896164 59.71936 
+L 308.896164 62.21936 
+L 304.896164 64.71936 
+z
+" clip-path="url(#p41c8621296)" style="fill: #535353; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 417.408476 87.269817 
+L 496.515183 87.269817 
+Q 499.679451 87.269817 499.679451 84.105549 
+L 499.679451 40.333171 
+Q 499.679451 37.168902 496.515183 37.168902 
+L 417.408476 37.168902 
+Q 414.244207 37.168902 414.244207 40.333171 
+L 414.244207 84.105549 
+Q 414.244207 87.269817 417.408476 87.269817 
+z
+" clip-path="url(#p41c8621296)" style="fill: #ffffff; stroke-dasharray: 3.3,2.2; stroke-dashoffset: 0; stroke: #535353; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 403.587978 62.21936 
+Q 406.861855 62.21936 409.097993 62.21936 
+" clip-path="url(#p41c8621296)" style="fill: none; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 405.097993 59.71936 
+L 409.097993 62.21936 
+L 405.097993 64.71936 
+z
+" clip-path="url(#p41c8621296)" style="fill: #535353; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 517.610305 87.269817 
+L 596.717012 87.269817 
+Q 599.88128 87.269817 599.88128 84.105549 
+L 599.88128 40.333171 
+Q 599.88128 37.168902 596.717012 37.168902 
+L 517.610305 37.168902 
+Q 514.446037 37.168902 514.446037 40.333171 
+L 514.446037 84.105549 
+Q 514.446037 87.269817 517.610305 87.269817 
+z
+" clip-path="url(#p41c8621296)" style="fill: #d9d9d9"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 503.789807 62.21936 
+Q 507.063684 62.21936 509.299823 62.21936 
+" clip-path="url(#p41c8621296)" style="fill: none; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 505.299823 59.71936 
+L 509.299823 62.21936 
+L 505.299823 64.71936 
+z
+" clip-path="url(#p41c8621296)" style="fill: #535353; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 617.812134 87.269817 
+L 696.918841 87.269817 
+Q 700.08311 87.269817 700.08311 84.105549 
+L 700.08311 40.333171 
+Q 700.08311 37.168902 696.918841 37.168902 
+L 617.812134 37.168902 
+Q 614.647866 37.168902 614.647866 40.333171 
+L 614.647866 84.105549 
+Q 614.647866 87.269817 617.812134 87.269817 
+z
+" clip-path="url(#p41c8621296)" style="fill: #141414"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 603.991636 62.21936 
+Q 607.265513 62.21936 609.501652 62.21936 
+" clip-path="url(#p41c8621296)" style="fill: none; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 605.501652 59.71936 
+L 609.501652 62.21936 
+L 605.501652 64.71936 
+z
+" clip-path="url(#p41c8621296)" style="fill: #535353; stroke: #535353; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 15.019024 106.255427 
+L 20.292805 106.255427 
+Q 21.874939 106.255427 21.874939 104.673293 
+L 21.874939 99.399512 
+Q 21.874939 97.817378 20.292805 97.817378 
+L 15.019024 97.817378 
+Q 13.43689 97.817378 13.43689 99.399512 
+L 13.43689 104.673293 
+Q 13.43689 106.255427 15.019024 106.255427 
+z
+" clip-path="url(#p41c8621296)" style="fill: #d9d9d9"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 115.220854 106.255427 
+L 120.494634 106.255427 
+Q 122.076768 106.255427 122.076768 104.673293 
+L 122.076768 99.399512 
+Q 122.076768 97.817378 120.494634 97.817378 
+L 115.220854 97.817378 
+Q 113.63872 97.817378 113.63872 99.399512 
+L 113.63872 104.673293 
+Q 113.63872 106.255427 115.220854 106.255427 
+z
+" clip-path="url(#p41c8621296)" style="fill: #ffffff; stroke-dasharray: 3.3,2.2; stroke-dashoffset: 0; stroke: #535353; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 314.042378 32.949878 
+L 314.042378 28.730854 
+L 499.679451 28.730854 
+L 499.679451 32.949878 
+" clip-path="url(#p41c8621296)" style="fill: none; stroke: #535353; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #141414" x="56.154512" y="50.516463" transform="rotate(-0 56.154512 50.516463)">MAST inputs</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(39.809809 66.598341)">coils, Ip,</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(38.146247 78.586607)">Thomson</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #141414" x="156.356341" y="50.516463" transform="rotate(-0 156.356341 50.516463)">Vacuum flux</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(133.771935 67.406607)">coil Green's</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(138.387045 78.586607)">functions</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #141414" x="256.558171" y="50.516463" transform="rotate(-0 256.558171 50.516463)">Grad-Shafranov</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(228.594061 66.598341)">free boundary,</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(217.948202 77.726607)">edge from Thomson</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #141414" x="356.76" y="50.516463" transform="rotate(-0 356.76 50.516463)">Closure</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(344.357859 66.598341)">profile</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(334.83 77.43031)">exponent α</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #141414" x="456.961829" y="50.516463" transform="rotate(-0 456.961829 50.516463)">Twin correction</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(439.297564 66.598341)">synthetic</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(438.901157 77.778341)">equilibria</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #141414" x="557.163659" y="50.516463" transform="rotate(-0 557.163659 50.516463)">Vertical shift</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(541.55869 67.058576)">zero net</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #535353" transform="translate(539.520221 78.586607)">coil force</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #ffffff" x="657.365488" y="50.516463" transform="rotate(-0 657.365488 50.516463)">Output</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #ffffff" transform="translate(633.294894 66.469341)">ψ on 65×65,</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #ffffff" transform="translate(641.975519 77.830076)">q95, βN</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.8px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #141414" x="406.860915" y="22.575829" transform="rotate(-0 406.860915 22.575829)">Closure targets and twin slopes from DIII-D EFIT</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #535353" x="26.093963" y="104.444402" transform="rotate(-0 26.093963 104.444402)">physics model</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #535353" x="126.295793" y="104.444402" transform="rotate(-0 126.295793 104.444402)">learned, without MAST labels</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p41c8621296">
+   <rect x="10.8" y="10.8" width="691.92" height="100.201829"/>
+  </clipPath>
+ </defs>
+</svg>
