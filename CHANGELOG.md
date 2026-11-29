@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0, 2026-11-30
 
 - Project page and paper PDF synced with the draft: oracle-α ceiling 0.578, two of five validation subsets below 0.85, 46 ranked entries, DIII-D/MAST 3D comparison (`scripts/machines3d.py`) and pipeline figure.
 
