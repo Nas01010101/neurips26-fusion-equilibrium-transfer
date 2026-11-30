@@ -21,7 +21,7 @@ const STAGES = [
   },
   {
     id: 2,
-    name: "2. Free-boundary Grad–Shafranov",
+    name: "2. Free-boundary Grad-Shafranov",
     tag: "Physics only",
     kind: "physics",
     metric: "Bench S = 0.543 (default 8-pass) → 0.563 (4-pass)",
@@ -43,7 +43,7 @@ const STAGES = [
     tag: "MAST test-time twins + DIII-D slopes",
     kind: "learned",
     metric: "Bench S = 0.621 (Final 2) · 0.627 with closure (Final 1)",
-    what: "For each MAST shot, our solver generates synthetic equilibria with randomised profiles, shapes, coil calibration, error fields, and 3 cm inward edge bias. A 32-mode Ridge model learns the solver's systematic error on these twins—with zero MAST labels.",
+    what: "For each MAST shot, our solver generates synthetic equilibria with randomised profiles, shapes, coil calibration, error fields, and 3 cm inward edge bias. A 32-mode Ridge model learns the solver's systematic error on these twins, with zero MAST labels.",
     detail: "Correction strengths (one slope per PCA mode in [0, 1]) are fitted on 300 DIII-D bench shots where the same generator can be scored against EFIT, then transferred to MAST modes by squared basis cosine. Final 3 blends per-mode slopes 75/25 with a global slope of 0.39.",
   },
   {
@@ -51,7 +51,7 @@ const STAGES = [
     name: "5. Vertical shift, scalars & G strategy",
     tag: "Physics + DIII-D shrink",
     kind: "output",
-    metric: "Realised G = 0.864053 · Joint 3rd of 46",
+    metric: "Realised G = 0.864053 · Joint 3rd in Challenge 2",
     what: "Moves each frame's plasma flux vertically (≤ 15 cm) to zero net coil force, extracts q95 (drop outside [2, 25], 5-frame median, interpolate, 5-frame mean) and βN from Thomson pressure / 0.65 (smoothed over 5 frames in Finals 1 & 3, 13 in Final 2).",
     detail: "On the DIII-D side, because G = max S_MAST / max S_DIII-D with a 0.85 floor, our Ridge model shrinks q95 and βN toward their training means (λ = 0.4), lowering validation S from 0.903 to 0.862 while keeping a margin above 0.85.",
   },
@@ -65,11 +65,17 @@ const whatEl = document.getElementById("pipe-what");
 const detailEl = document.getElementById("pipe-detail");
 const prevBtn = document.getElementById("pipe-prev");
 const nextBtn = document.getElementById("pipe-next");
+const playBtn = document.getElementById("pipe-play");
 const countEl = document.getElementById("pipe-count");
 
 if (nodes.length && titleEl) {
-  let cur = 4; // highlight the key synthetic-twin innovation by default, or step from 0
-  cur = 0;
+  let cur = 0;
+  let timer = null;
+
+  function stopAuto() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (playBtn) playBtn.textContent = "Play";
+  }
 
   function select(idx) {
     cur = Math.max(0, Math.min(STAGES.length - 1, idx));
@@ -91,14 +97,19 @@ if (nodes.length && titleEl) {
   }
 
   nodes.forEach(n => {
-    n.addEventListener("click", () => select(Number(n.dataset.step)));
+    n.addEventListener("click", () => { stopAuto(); select(Number(n.dataset.step)); });
     n.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(Number(n.dataset.step)); }
-      if (e.key === "ArrowRight") { e.preventDefault(); select(cur + 1); nodes[cur]?.focus(); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); select(cur - 1); nodes[cur]?.focus(); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stopAuto(); select(Number(n.dataset.step)); }
+      if (e.key === "ArrowRight") { e.preventDefault(); stopAuto(); select(cur + 1); nodes[cur]?.focus(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); stopAuto(); select(cur - 1); nodes[cur]?.focus(); }
     });
   });
-  prevBtn?.addEventListener("click", () => select(cur - 1));
-  nextBtn?.addEventListener("click", () => select(cur + 1));
+  prevBtn?.addEventListener("click", () => { stopAuto(); select(cur - 1); });
+  nextBtn?.addEventListener("click", () => { stopAuto(); select(cur + 1); });
+  playBtn?.addEventListener("click", () => {
+    if (timer) { stopAuto(); return; }
+    playBtn.textContent = "Pause";
+    timer = setInterval(() => select((cur + 1) % STAGES.length), 2600);
+  });
   select(0);
 }

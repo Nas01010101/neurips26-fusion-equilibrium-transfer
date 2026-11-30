@@ -20,7 +20,7 @@
 <header class="col pad top">
   <h1>TwinEq: Label-Free Tokamak Equilibria Across Machines</h1>
   <p class="lede">DIII-D and MAST are tokamaks, fusion research devices that confine plasma with magnetic fields. TwinEq learned from DIII-D equilibrium reconstructions and predicted the magnetic structure of MAST plasmas using coil currents, plasma current and laser measurements, with no MAST labels.</p>
-  <p class="byline">Anas Elghoudane · Université de Montréal · Team nas_2242</p>
+  <p class="byline">Anas Elghoudane · Université de Montréal · Team nas_2242 (solo)</p>
   <ul class="links">
     <li><a class="primary" href="paper.pdf">Technical report (12 pp.)</a></li>
     <li><a href="METHODS.pdf">Methods report</a></li>
@@ -37,33 +37,32 @@
 
 <main>
 <figure class="wide pad" id="fig1">
-  <video id="transfer-replay" class="transfer-view" width="1500" height="940" controls muted playsinline loop preload="metadata"
+  <video id="transfer-replay" class="transfer-view" width="1500" height="940" controls muted playsinline loop preload="auto"
          poster="figures/twineq-transfer.webp" aria-describedby="transfer-caption">
     <source src="figures/twineq-transfer.mp4" type="video/mp4">
     <a href="figures/twineq-transfer.mp4">Download the DIII-D to MAST replay</a>
   </video>
   <figcaption id="transfer-caption"><b>Figure 1. Plasma reconstruction across two tokamaks.</b>
-    Blue shows plasma shapes reconstructed from measurements at DIII-D in San Diego, California. Pink shows 58 predictions for a discharge at MAST in Culham, Oxfordshire.
-    Each clock follows its own discharge. Moving highlights illustrate rotation around the torus. <a href="#fig-machines">Matching cross-sections in Figure 2.</a>
-    Rendered in Blender (Cycles) from the data, not drawn by hand: the blue surfaces are EFIT flux contours of DIII-D training shot 5201c7c69e, and the pink surfaces are our predicted flux surfaces for MAST private test shot 0000, both revolved about the machine axis. Coils come from the challenge input files and MAST design geometry (<code>scripts/transfer_scene.py</code>).
+    Blue shows EFIT plasma shapes on DIII-D (San Diego); pink shows 58 zero-shot predictions on MAST (Culham) from coil currents and Thomson-scattering lasers alone.
+    Green chords mark the vertical DIII-D (R = 1.94 m) and horizontal midplane MAST (Z = 0.015 m) Thomson lasers.
+    Rendered in Blender (Cycles) on a shared 1-metre orthographic scale from challenge coil geometry, DIII-D training shot 5201c7c69e, MAST private test shot 0000, and published vessel/TF dimensions (<code>scripts/transfer_scene.py</code>). <a href="#fig-machines">Matching cross-sections in Figure 2.</a>
     <a href="https://science.osti.gov/fes/Facilities/User-Facilities/DIII-D">DIII-D facility</a> ·
     <a href="https://scientific-publications.ukaea.uk/wp-content/uploads/Published/POPVOL8p2101.pdf">MAST experiment</a></figcaption>
 </figure>
 
 <section class="col pad" aria-labelledby="why">
   <h2 id="why">1. Problem: equilibrium reconstruction without magnetic probes</h2>
-  <p>Operating a tokamak requires knowing the plasma's exact magnetic geometry at every instant to control shape, wall clearance, and stability margins. Today that geometry is reconstructed by EFIT from arrays of magnetic probes and flux loops mounted around the vacuum vessel. As the <a href="https://fusion-equilibrium-challenge.sophelio.io/">FusionEC-26 organisers</a> note (<a href="https://arxiv.org/abs/2609.01750">Nakkina et al., 2026</a>), next-generation burning-plasma devices such as SPARC, ARC, and CFETR will expose those sensors to severe neutron damage, motivating equilibrium inference from external coil currents and laser-based Thomson scattering profiles alone.</p>
-  <p>Neural surrogates trained on thousands of EFIT reconstructions can already replace magnetic probes on a single archive, but a new reactor starts with no archive. Challenge 2 (Track 2) stress-tests strict zero-shot transfer: teams train on 7,041 labelled discharges from DIII-D (General Atomics, San Diego) and are evaluated blind on 1,205 discharges from MAST (UKAEA, Culham), with no MAST equilibrium labels permitted from any source.</p>
-  <p>For each EFIT time slice, an entry predicts the 2D poloidal flux ψ(R, Z) on a 65 × 65 grid together with two scalars that ψ alone does not fix—the edge safety factor q95, which also depends on the toroidal field, and normalised pressure βN, which depends on the plasma pressure. The scorer extracts the plasma boundary (LCFS) and seven derived physics quantities (R<sub>axis</sub>, Z<sub>axis</sub>, κ, δ<sub>top</sub>, δ<sub>bot</sub>, V, and internal inductance l<sub>i</sub>) directly from the submitted ψ, weighting S = 0.55 R²(ψ) + 0.15 R²(q95, βN) + 0.10 (1 − D<sub>LCFS</sub>) + 0.20 C. Challenge 2 ranks teams by G = max S<sub>MAST</sub> / max S<sub>DIII-D</sub>, setting G = 0 if S<sub>DIII-D</sub> &lt; 0.85.</p>
+  <p>Tokamak control requires knowing the plasma's 2D magnetic geometry at every instant. Today EFIT reconstructs it from magnetic probes around the vessel, which neutron radiation will degrade in burning-plasma reactors such as SPARC, ARC, and CFETR (<a href="https://arxiv.org/abs/2609.01750">Nakkina et al., 2026</a>). Challenge 2 of the <a href="https://fusion-equilibrium-challenge.sophelio.io/">NeurIPS 2026 Fusion Equilibrium Challenge</a> tests strict zero-shot transfer: train on 7,041 labelled DIII-D discharges and predict 1,205 blind MAST discharges from coil currents, plasma current I<sub>p</sub>, and Thomson-scattering electron profiles alone, with zero MAST equilibrium labels.</p>
+  <p>Each time slice predicts the 2D poloidal flux ψ(R, Z) on a 65 × 65 grid plus two scalars ψ alone does not fix: edge safety factor q95 and normalised pressure βN. The scorer extracts the plasma boundary (LCFS) and seven physics quantities (R<sub>axis</sub>, Z<sub>axis</sub>, κ, δ<sub>top</sub>, δ<sub>bot</sub>, V, l<sub>i</sub>) directly from ψ, weighting S = 0.55 R²(ψ) + 0.15 R²(q95, βN) + 0.10 (1 − D<sub>LCFS</sub>) + 0.20 C. Challenge 2 ranks teams by G = max S<sub>MAST</sub> / max S<sub>DIII-D</sub> (with G = 0 if S<sub>DIII-D</sub> &lt; 0.85).</p>
 </section>
 
 <section aria-labelledby="shift">
   <div class="col pad">
     <h2 id="shift">2. Domain shift from DIII-D to MAST</h2>
-    <p>The organisers’ direct-transfer baseline scored 0.83 SSIM on DIII-D and 0.10 on MAST. DIII-D is a conventional tokamak with 19 lumped coil rectangles, mostly single-null plasmas, and vertical/tangential Thomson chords. MAST is a compact spherical tokamak at half the major radius and aspect ratio, with 812 individual conductor elements feeding 10 P-coils plus a central solenoid, mostly double-null plasmas, opposite stored flux sign, and a horizontal midplane Thomson laser.</p>
+    <p>The organisers' direct-transfer baseline scored 0.83 SSIM on DIII-D and 0.10 on MAST. DIII-D is a conventional tokamak (19 lumped coils, mostly single-null plasmas, vertical/tangential Thomson chords); MAST is a compact spherical tokamak at half the major radius and aspect ratio (812 conductor elements across 10 P-coils plus a central solenoid, mostly double-null, opposite flux sign, horizontal midplane Thomson laser).</p>
   </div>
   <figure class="wide pad" id="fig-machines">
-    <video id="sections-replay" class="transfer-view" width="1500" height="940" controls muted playsinline loop preload="metadata"
+    <video id="sections-replay" class="transfer-view" width="1500" height="940" controls muted playsinline loop preload="auto"
            poster="figures/twineq-sections.png" aria-describedby="sections-caption">
       <source src="figures/twineq-sections.mp4" type="video/mp4">
       <a href="figures/twineq-sections.mp4">Download the cross-section replay</a>
@@ -84,69 +83,102 @@
   </div>
   <figure class="wide pad" id="fig2">
     <div class="scroll"><div class="svg-frame pipe">
-          <svg viewBox="0 0 740 168" role="img" aria-label="Interactive Track 2 pipeline: MAST inputs, vacuum flux, free-boundary solve, closure, twin correction, shift and scalars, output. Click any stage for details.">
+          <svg viewBox="0 0 740 248" role="img" aria-label="Animated two-lane architecture: top lane shows DIII-D EFIT training for the GBDT closure and 300-shot bench twin slopes; bottom lane shows zero-shot MAST inference through vacuum flux, Grad-Shafranov solve, closure, synthetic-twin ridge, shift and scalars, and output.">
             <defs>
               <marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 1 2 L 8 5 L 1 8 z" fill="#5f6368"/>
               </marker>
+              <marker id="pipe-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="#1a73e8"/>
+              </marker>
             </defs>
-            <g id="pipe-d3d-bracket">
-              <path d="M 324 36 L 324 27 L 522 27 L 522 36" fill="none" stroke="#5f6368" stroke-width="1.4"/>
-              <text x="423" y="20" text-anchor="middle" font-size="11" font-weight="500" fill="#3c4043">closure target &amp; twin slopes fitted on DIII-D EFIT only</text>
+            <!-- Top training lane: DIII-D EFIT labels only -->
+            <rect x="6" y="8" width="728" height="78" rx="10" fill="#f0f6fe" stroke="#d2e3fc" stroke-width="1.2"/>
+            <text x="18" y="25" font-size="10.5" font-weight="600" fill="#174ea6">TRAINING LANE · DIII-D EFIT LABELS ONLY (2 h 41 min on M4 CPU)</text>
+            <g class="pipe-node" data-step="0" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="18" y="34" width="142" height="42" rx="7" fill="#ffffff" stroke="#8ab4f8" stroke-width="1.2"/>
+              <text x="89" y="52" text-anchor="middle" font-size="10.5" font-weight="600" fill="#174ea6">DIII-D train (7,041)</text>
+              <text x="89" y="67" text-anchor="middle" font-size="9.2" fill="#3c4043">coils, Thomson + EFIT</text>
             </g>
-            <g class="pipe-node active" data-step="0" tabindex="0" role="button" aria-pressed="true">
-              <rect class="box" x="6" y="44" width="92" height="72" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1.2"/>
-              <text x="52" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">MAST inputs</text>
-              <text x="52" y="84" text-anchor="middle" font-size="9.5" fill="#5f6368">coils, Ip,</text>
-              <text x="52" y="98" text-anchor="middle" font-size="9.5" fill="#5f6368">Thomson</text>
-            </g>
-            <line x1="98" y1="80" x2="110" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
-            <g class="pipe-node" data-step="1" tabindex="0" role="button" aria-pressed="false">
-              <rect class="box" x="112" y="44" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
-              <text x="158" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Vacuum flux</text>
-              <text x="158" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">coil Green's</text>
-              <text x="158" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">functions</text>
-            </g>
-            <line x1="204" y1="80" x2="216" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
-            <g class="pipe-node" data-step="2" tabindex="0" role="button" aria-pressed="false">
-              <rect class="box" x="218" y="44" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
-              <text x="264" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#202124">Grad-Shafranov</text>
-              <text x="264" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">free boundary,</text>
-              <text x="264" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">Thomson edge</text>
-            </g>
-            <line x1="310" y1="80" x2="322" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <path class="flow-line blue" d="M 160 55 L 322 55" fill="none" stroke="#1a73e8" stroke-width="1.6" marker-end="url(#pipe-arrow-blue)"/>
             <g class="pipe-node" data-step="3" tabindex="0" role="button" aria-pressed="false">
-              <rect class="box" x="324" y="44" width="92" height="72" rx="8" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1.3"/>
-              <text x="370" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Closure</text>
-              <text x="370" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">profile</text>
-              <text x="370" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">exponent α</text>
+              <rect class="box" x="324" y="34" width="92" height="42" rx="7" fill="#ffffff" stroke="#1a73e8" stroke-dasharray="4 3" stroke-width="1.3"/>
+              <text x="370" y="52" text-anchor="middle" font-size="10" font-weight="600" fill="#174ea6">Fit GBDT α</text>
+              <text x="370" y="67" text-anchor="middle" font-size="9" fill="#3c4043">1,500 shots</text>
             </g>
-            <line x1="416" y1="80" x2="428" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <path class="flow-line blue" d="M 416 55 L 428 55" fill="none" stroke="#1a73e8" stroke-width="1.6" marker-end="url(#pipe-arrow-blue)"/>
             <g class="pipe-node" data-step="4" tabindex="0" role="button" aria-pressed="false">
-              <rect class="box" x="430" y="44" width="92" height="72" rx="8" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1.3"/>
-              <text x="476" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#202124">Twin correction</text>
-              <text x="476" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">synthetic</text>
-              <text x="476" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">equilibria</text>
+              <rect class="box" x="430" y="34" width="92" height="42" rx="7" fill="#ffffff" stroke="#1a73e8" stroke-dasharray="4 3" stroke-width="1.3"/>
+              <text x="476" y="52" text-anchor="middle" font-size="10" font-weight="600" fill="#174ea6">Fit twin slopes</text>
+              <text x="476" y="67" text-anchor="middle" font-size="9" fill="#3c4043">300-shot bench</text>
             </g>
-            <line x1="522" y1="80" x2="534" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <path class="flow-line blue" d="M 522 55 L 552 55" fill="none" stroke="#1a73e8" stroke-width="1.6" marker-end="url(#pipe-arrow-blue)"/>
             <g class="pipe-node" data-step="5" tabindex="0" role="button" aria-pressed="false">
-              <rect class="box" x="536" y="44" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
-              <text x="582" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Shift &amp; scalars</text>
-              <text x="582" y="84" text-anchor="middle" font-size="9.5" fill="#3c4043">zero coil force,</text>
-              <text x="582" y="98" text-anchor="middle" font-size="9.5" fill="#3c4043">q95 &amp; βN</text>
+              <rect class="box" x="554" y="34" width="168" height="42" rx="7" fill="#ffffff" stroke="#8ab4f8" stroke-width="1.2"/>
+              <text x="638" y="52" text-anchor="middle" font-size="10" font-weight="600" fill="#174ea6">DIII-D Ridge (5,622 shots)</text>
+              <text x="638" y="67" text-anchor="middle" font-size="9" fill="#3c4043">32 PCA modes · λ = 0.4 shrink</text>
             </g>
-            <line x1="628" y1="80" x2="640" y2="80" stroke="#5f6368" stroke-width="1.3" marker-end="url(#pipe-arrow)"/>
+            <!-- Transfer arrows from DIII-D training lane down into MAST inference lane -->
+            <path class="flow-line blue" d="M 370 76 L 370 118" fill="none" stroke="#1a73e8" stroke-width="1.6" marker-end="url(#pipe-arrow-blue)"/>
+            <path class="flow-line blue" d="M 476 76 L 476 118" fill="none" stroke="#1a73e8" stroke-width="1.6" marker-end="url(#pipe-arrow-blue)"/>
+            <text x="18" y="108" font-size="10.5" font-weight="600" fill="#9a315a">ZERO-SHOT MAST INFERENCE LANE · 0 MAST LABELS</text>
+
+            <!-- Bottom inference lane: MAST -->
+            <g class="pipe-node active" data-step="0" tabindex="0" role="button" aria-pressed="true">
+              <rect class="box" x="6" y="120" width="92" height="72" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1.2"/>
+              <text x="52" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">MAST inputs</text>
+              <text x="52" y="160" text-anchor="middle" font-size="9.5" fill="#5f6368">coils, Ip,</text>
+              <text x="52" y="174" text-anchor="middle" font-size="9.5" fill="#5f6368">Thomson</text>
+            </g>
+            <path class="flow-line" d="M 98 156 L 110 156" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="1" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="112" y="120" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
+              <text x="158" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Vacuum flux</text>
+              <text x="158" y="160" text-anchor="middle" font-size="9.5" fill="#3c4043">coil Green's</text>
+              <text x="158" y="174" text-anchor="middle" font-size="9.5" fill="#3c4043">functions</text>
+            </g>
+            <path class="flow-line" d="M 204 156 L 216 156" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="2" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="218" y="120" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
+              <text x="264" y="142" text-anchor="middle" font-size="10.5" font-weight="600" fill="#202124">Grad-Shafranov</text>
+              <text x="264" y="160" text-anchor="middle" font-size="9.5" fill="#3c4043">4-pass Picard,</text>
+              <text x="264" y="174" text-anchor="middle" font-size="9.5" fill="#3c4043">Thomson edge</text>
+            </g>
+            <path class="flow-line" d="M 310 156 L 322 156" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="3" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="324" y="120" width="92" height="72" rx="8" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1.3"/>
+              <text x="370" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Closure (α)</text>
+              <text x="370" y="160" text-anchor="middle" font-size="9.5" fill="#3c4043">GBDT profile</text>
+              <text x="370" y="174" text-anchor="middle" font-size="9.5" fill="#3c4043">+ re-solve</text>
+            </g>
+            <path class="flow-line" d="M 416 156 L 428 156" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="4" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="430" y="120" width="92" height="72" rx="8" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1.3"/>
+              <text x="476" y="142" text-anchor="middle" font-size="10.5" font-weight="600" fill="#202124">Twin Ridge</text>
+              <text x="476" y="160" text-anchor="middle" font-size="9.5" fill="#3c4043">synthetic MAST</text>
+              <text x="476" y="174" text-anchor="middle" font-size="9.5" fill="#3c4043">equilibria</text>
+            </g>
+            <path class="flow-line" d="M 522 156 L 534 156" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#pipe-arrow)"/>
             <g class="pipe-node" data-step="5" tabindex="0" role="button" aria-pressed="false">
-              <rect class="box" x="642" y="44" width="92" height="72" rx="8" fill="#202124" stroke="#202124" stroke-width="1.2"/>
-              <text x="688" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Output</text>
-              <text x="688" y="84" text-anchor="middle" font-size="9.5" fill="#dadce0">ψ on 65×65,</text>
-              <text x="688" y="98" text-anchor="middle" font-size="9.5" fill="#dadce0">q95, βN</text>
+              <rect class="box" x="536" y="120" width="92" height="72" rx="8" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1.3"/>
+              <text x="582" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">Shift &amp; scalars</text>
+              <text x="582" y="160" text-anchor="middle" font-size="9.5" fill="#3c4043">zero coil force,</text>
+              <text x="582" y="174" text-anchor="middle" font-size="9.5" fill="#3c4043">q95 &amp; βN</text>
             </g>
-            <rect x="8" y="138" width="12" height="12" rx="3" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1"/>
-            <text x="26" y="148" font-size="11" fill="#5f6368">physics solver (no labels)</text>
-            <rect x="172" y="138" width="12" height="12" rx="3" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1"/>
-            <text x="190" y="148" font-size="11" fill="#5f6368">learned correction (zero MAST labels)</text>
-            <text x="732" y="148" text-anchor="end" font-size="11" fill="#5f6368">click any stage to inspect</text>
+            <path class="flow-line" d="M 628 156 L 640 156" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#pipe-arrow)"/>
+            <g class="pipe-node" data-step="5" tabindex="0" role="button" aria-pressed="false">
+              <rect class="box" x="642" y="120" width="92" height="72" rx="8" fill="#202124" stroke="#202124" stroke-width="1.2"/>
+              <text x="688" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Output</text>
+              <text x="688" y="160" text-anchor="middle" font-size="9.5" fill="#dadce0">ψ on 65×65,</text>
+              <text x="688" y="174" text-anchor="middle" font-size="9.5" fill="#dadce0">q95, βN</text>
+            </g>
+            <rect x="8" y="216" width="12" height="12" rx="3" fill="#e3e3e3" stroke="#bdbdbd" stroke-width="1"/>
+            <text x="26" y="226" font-size="11" fill="#5f6368">physics solver (no labels)</text>
+            <rect x="172" y="216" width="12" height="12" rx="3" fill="#ffffff" stroke="#5f6368" stroke-dasharray="4 3" stroke-width="1"/>
+            <text x="190" y="226" font-size="11" fill="#5f6368">ML correction (zero MAST labels)</text>
+            <rect x="380" y="216" width="12" height="12" rx="3" fill="#f0f6fe" stroke="#1a73e8" stroke-width="1"/>
+            <text x="398" y="226" font-size="11" fill="#174ea6">DIII-D training lane</text>
+            <text x="732" y="226" text-anchor="end" font-size="11" fill="#5f6368">click any stage or press Play</text>
           </svg>
     </div></div>
     <div class="pipe-detail" aria-live="polite">
@@ -157,6 +189,7 @@
         </div>
         <div class="pipe-nav">
           <span id="pipe-count">Step 1 of 6</span>
+          <button type="button" id="pipe-play">Play</button>
           <button type="button" id="pipe-prev" disabled>Previous</button>
           <button type="button" id="pipe-next">Next</button>
         </div>
@@ -165,7 +198,7 @@
       <p class="pipe-copy" id="pipe-what"></p>
       <p class="pipe-sub" id="pipe-detail"></p>
     </div>
-    <figcaption><b>Figure 3. MAST pipeline.</b> Click any stage or step through with Previous/Next. The twin ridge model trains only on synthetic equilibria generated from MAST test inputs.</figcaption>
+    <figcaption><b>Figure 3. Training and zero-shot inference architecture.</b> Top lane: DIII-D EFIT training (GBDT closure, 300-shot bench twin slopes, DIII-D ridge). Bottom lane: zero-shot MAST inference. Press Play or click any stage to inspect.</figcaption>
   </figure>
 </section>
 
@@ -424,7 +457,7 @@
 
 <section class="col pad" aria-labelledby="repro">
   <h2 id="repro">7. Data use, compute and reproducibility</h2>
-  <p>From DIII-D we used only the public training split, divided by shot. From MAST we used the 1,205 private-test inputs, the 1,206 public-test inputs (smoothing cross-validation only), the shipped coil-conductor geometry, and MAST design geometry—with zero external datasets, zero pre-trained models, and zero MAST equilibrium labels in any Final. The organisers re-ran our shipped model and retrained it through our pipeline on 14 November 2026, confirming reproducibility and rules compliance. On an Apple M4 laptop (8 workers, 0 GPU-hours), training takes 2 h 41 min and regenerating one Final takes about 4 h 30 min.</p>
+  <p>From DIII-D we used only the public training split, divided by shot. From MAST we used the 1,205 private-test inputs, the 1,206 public-test inputs (smoothing cross-validation only), the shipped coil-conductor geometry, and MAST design geometry, with zero external datasets, zero pre-trained models, and zero MAST equilibrium labels in any Final. The organisers re-ran our shipped model and retrained it through our pipeline on 14 November 2026, confirming reproducibility and rules compliance. On an Apple M4 laptop (8 workers, 0 GPU-hours), training takes 2 h 41 min and regenerating one Final takes about 4 h 30 min.</p>
 <pre><code>make vendor setup test weights
 make data-train
 scripts/train.sh
@@ -466,6 +499,11 @@ scripts/infer.sh 1</code></pre>
       matchTime(view, other);
     });
     view.addEventListener("seeked", () => matchTime(view, other));
+    view.addEventListener("timeupdate", () => {
+      if (!view.paused && other.readyState && Math.abs(view.currentTime - other.currentTime) > 0.12) {
+        other.currentTime = view.currentTime;
+      }
+    });
     view.addEventListener("ratechange", () => {
       if (view.playbackRate !== other.playbackRate) other.playbackRate = view.playbackRate;
     });

@@ -127,6 +127,10 @@ figcaption b { color: var(--fg); font-weight: 500; }
 .pipe-node[data-step] .box { transition: stroke-width 0.15s, filter 0.15s; }
 .pipe-node[data-step]:hover .box { filter: brightness(0.97); }
 .pipe-node[data-step].active .box { stroke: var(--fg); stroke-width: 2.5; }
+.flow-line { stroke-dasharray: 6 4; animation: pipeFlow 1.2s linear infinite; }
+.flow-line.blue { animation-duration: 1.6s; }
+@keyframes pipeFlow { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .flow-line { animation: none; } }
 
 .pipe-detail { margin-top: 12px; padding: 20px 22px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 10px; }
 .pipe-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }

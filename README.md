@@ -1,11 +1,17 @@
 <h1 align="center">TwinEq: Label-Free Tokamak Equilibria Across Machines</h1>
 
-<p align="center"><a href="https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer/actions/workflows/ci.yml"><img src="https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+<p align="center">
+  <a href="https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer/actions/workflows/ci.yml"><img src="https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://fusion-equilibrium-challenge.sophelio.io/results/"><img src="https://img.shields.io/badge/NeurIPS%202026-Joint%203rd%20(Challenge%202)-b8255f" alt="NeurIPS 2026 Joint 3rd"></a>
+  <a href="https://doi.org/10.5281/zenodo.24640999"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24640999-1a73e8" alt="Zenodo DOI"></a>
+  <a href="#reproduce"><img src="https://img.shields.io/badge/Compute-CPU%20only%20(M4)-2e7d32" alt="CPU only M4"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-MIT-5f6368" alt="MIT Licence"></a>
+</p>
 
 <p align="center">
-  <b>🥉 Joint third place, NeurIPS 2026 Fusion Equilibrium Challenge</b><br>
-  Challenge 2 (track 2): train on DIII-D, predict MAST · G = 0.864053<br>
-  <a href="mailto:anas.el-ghoudane@umontreal.ca">Anas Elghoudane</a> · Université de Montréal · team nas_2242
+  <b>0 MAST labels · CPU only (2 h 41 min on Apple M4) · G = 0.864053</b><br>
+  Free-boundary Grad-Shafranov PDE + GBDT &amp; Ridge ML for zero-shot DIII-D to MAST transfer<br>
+  <a href="mailto:anas.el-ghoudane@umontreal.ca">Anas Elghoudane</a> · Université de Montréal · team nas_2242 (solo)
 </p>
 
 <p align="center">

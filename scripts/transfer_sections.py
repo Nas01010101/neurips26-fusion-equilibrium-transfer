@@ -8,10 +8,11 @@ from transfer_frames import mast_slice
 def sections(machines, source, target, index, canvas, text):
     image = Image.new("RGB", canvas, "white")
     draw = ImageDraw.Draw(image)
-    ink, grey, grid = "#263642", "#50616d", "#dee4e7"
+    ink, grey, grid = "#18242e", "#3b4c59", "#dee4e7"
     blue, rose = "#225c91", "#9a315a"
-    text(draw, 55, 24, "TwinEq", 32, bold=True)
-    text(draw, 1445, 32, "Anas Elghoudane  ·  Université de Montréal", 22, grey, anchor="ra")
+    text(draw, 55, 28, "NeurIPS 2026 Fusion Equilibrium Challenge", 25, bold=True)
+    text(draw, 595, 30, "·  Joint 3rd in Challenge 2 (G = 0.864)", 22, grey)
+    text(draw, 1445, 30, "Anas Elghoudane  ·  Université de Montréal", 22, grey, anchor="ra")
     draw.line((55, 78, 1445, 78), fill=grid, width=2)
     text(draw, 55, 93, "Magnetic surfaces in vertical cross-section", 45, bold=True)
     text(draw, 55, 155, "Each contour traces a surface of equal magnetic flux inside the plasma.", 23, grey)
@@ -50,7 +51,7 @@ def sections(machines, source, target, index, canvas, text):
     panel(165, source[index], machines[0], blue, (62,137,209),
           f"Reconstruction  ·  {source[index]['time_ms']/1000:.2f} seconds")
     panel(952, mast_slice(target,index), machines[1], rose, (215,96,145),
-          f"Prediction  ·  {65+2.5*index:g} milliseconds")
+          f"Zero-shot prediction  ·  {65+2.5*index:g} ms")
 
     # Rotate the shared axis title; the same fixed metre scale applies to both panels.
     label = Image.new("RGBA", (225, 35))
