@@ -1,4 +1,10 @@
-<h1 align="center">TwinEq: Label-Free Tokamak Equilibria Across Machines</h1>
+<h1 align="center">Transferring machine learning between nuclear fusion machines<br>NeurIPS 2026 Fusion Equilibrium Challenge</h1>
+
+<p align="center">
+  <b>🥉 Joint 3rd place of 46 · Challenge 2 (Track 2): train on DIII-D, predict MAST · G = 0.864053</b><br>
+  <a href="mailto:anas.el-ghoudane@umontreal.ca">Anas Elghoudane</a> · Université de Montréal · team nas_2242 (solo)<br>
+  Talk at NeurIPS 2026 (Atlanta), 12 December
+</p>
 
 <p align="center">
   <a href="https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer/actions/workflows/ci.yml"><img src="https://github.com/Nas01010101/neurips26-fusion-equilibrium-transfer/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -9,15 +15,8 @@
 </p>
 
 <p align="center">
-  <b>0 MAST labels · CPU only (2 h 41 min on Apple M4) · G = 0.864053</b><br>
-  Free-boundary Grad-Shafranov PDE + GBDT &amp; Ridge ML for zero-shot DIII-D to MAST transfer<br>
-  <a href="mailto:anas.el-ghoudane@umontreal.ca">Anas Elghoudane</a> · Université de Montréal · team nas_2242 (solo)
-</p>
-
-<p align="center">
-  <a href="docs/paper.pdf"><b>Technical report</b></a> ·
+  <a href="docs/METHODS.pdf"><b>Technical report</b></a> ·
   <a href="https://nas01010101.github.io/neurips26-fusion-equilibrium-transfer/"><b>Project page</b></a> ·
-  <a href="docs/METHODS.pdf"><b>Methods report</b></a> ·
   <a href="https://fusion-equilibrium-challenge.sophelio.io/results/"><b>Official results</b></a> ·
   <a href="#reproduce"><b>Reproduce</b></a>
 </p>
@@ -26,7 +25,7 @@
   <a href="docs/figures/twineq-transfer.mp4"><img src="docs/figures/twineq-transfer.gif" width="100%" alt="Blue and rose plasma rings evolve inside fixed coils. An arrow shows the model transfer from DIII-D to MAST."></a>
 </p>
 
-<p align="center"><sub>Blue shows plasma shapes reconstructed from measurements on DIII-D, a fusion experiment in San Diego, California. Pink shows the shapes TwinEq predicted on MAST, a fusion experiment in Culham, Oxfordshire. Moving highlights illustrate rotation around each plasma ring. Rendered in Blender from the data: EFIT flux contours of one DIII-D training shot and our predicted flux surfaces for MAST private test shot 0000, revolved about each machine axis. <a href="docs/figures/twineq-transfer.mp4">3D replay</a> · <a href="docs/figures/twineq-sections.mp4">Vertical cross-sections</a>.</sub></p>
+<p align="center"><sub>Blue shows plasma shapes reconstructed from measurements on DIII-D, a fusion experiment in San Diego, California. Pink shows the shapes our model predicted on MAST, a fusion experiment in Culham, Oxfordshire. Moving highlights illustrate rotation around each plasma ring. Rendered in Blender from the data: EFIT flux contours of one DIII-D training shot and our predicted flux surfaces for MAST private test shot 0000, revolved about each machine axis. <a href="docs/figures/twineq-transfer.mp4">3D replay</a> · <a href="docs/figures/twineq-sections.mp4">Vertical cross-sections</a>.</sub></p>
 
 ## Abstract
 
@@ -59,7 +58,7 @@ and $G$ is zero when $S_\mathrm{DIII\text{-}D} < 0.85$.
 
 **Choosing a pipeline without MAST labels.** Each MAST pipeline has a DIII-D analogue that is scored against EFIT on 300 train shots (the bench). A second check needs no labels: on 81 private MAST shots it measures how closely the predicted flux follows the Thomson electron temperature along the midplane. It served as a veto.
 
-Every step, constant and data-use disclosure is in the [methods report](docs/METHODS.pdf) ([LaTeX source](docs/report/methods.tex)) and the [technical report](docs/paper.pdf) (12 pages).
+Every step, constant and data-use disclosure is in the [technical report](docs/METHODS.pdf) ([LaTeX source](docs/report/methods.tex)).
 
 ## Visuals
 
@@ -92,7 +91,7 @@ The [project page](https://nas01010101.github.io/neurips26-fusion-equilibrium-tr
 
 Bench gain is the change in $S$ over the solve alone (bench $S$ 0.5426); positive is better. For the $T_e$ check positive is worse. All three Finals carry the same DIII-D file.
 
-The entry placed **joint third in Challenge 2** with **G = 0.864053**, from MAST S = 0.743107 and DIII-D S = 0.860025 ([official results](https://fusion-equilibrium-challenge.sophelio.io/results/)). The bench projected G = 0.950 for Final 1; the published score fell short of that, and the leaderboard reports only team scores. The technical report lists the possible causes.
+The entry placed **joint third in Challenge 2** with **G = 0.864053**, from MAST S = 0.743107 and DIII-D S = 0.860025 ([official results](https://fusion-equilibrium-challenge.sophelio.io/results/)). The bench projected G = 0.950 for Final 1; the published score fell short of that, and the leaderboard reports only team scores. Possible causes are listed on the [project page](https://nas01010101.github.io/neurips26-fusion-equilibrium-transfer/#results).
 
 
 ## Reproduce
@@ -132,7 +131,7 @@ Requirements: git, make and [uv](https://docs.astral.sh/uv/); about 90 GB for th
 | Data provenance | Hugging Face `Sophelio/fusion-equilibrium-challenge` (DIII-D train split) and the pinned Final input revision, listed in docs/REPRODUCE.md. No MAST equilibrium data is used |
 | Training budget | 2 h 41 min on a laptop CPU, 0 GPU-hours |
 | Licence | MIT ([LICENSE](LICENSE)) |
-| Methods report | [docs/METHODS.pdf](docs/METHODS.pdf) ([LaTeX source](docs/report/methods.tex)), with data-use disclosures |
+| Technical report | [docs/METHODS.pdf](docs/METHODS.pdf) ([LaTeX source](docs/report/methods.tex)), with data-use disclosures |
 
 </details>
 
@@ -141,8 +140,7 @@ Requirements: git, make and [uv](https://docs.astral.sh/uv/); about 90 GB for th
 
 | File | Content |
 |---|---|
-| [docs/paper.pdf](docs/paper.pdf) | Technical report, 12 pages |
-| [docs/METHODS.pdf](docs/METHODS.pdf) | 3-page methods report sent to the organisers |
+| [docs/METHODS.pdf](docs/METHODS.pdf) | Technical report (3 pages, sent to the organisers) |
 | [docs/REPRODUCE.md](docs/REPRODUCE.md) | Pins, commands and reproduction results on two machines |
 | [docs/BENCH.md](docs/BENCH.md) | Plan and scores for choosing MAST pipeline changes on labelled DIII-D shots |
 | [docs/SUBMISSIONS.md](docs/SUBMISSIONS.md) | Development-phase Codabench submissions with their public-test scores |
@@ -173,7 +171,7 @@ src/fusion_eq/
 scripts/        train.sh and infer.sh entrypoints; plot_shot.py, figures.py, animations.py; npzcmp.py, global_scale.py
 tests/          pytest suite
 weights/        ridge, closure and twin pickles; hashes in docs/weights.sha256
-docs/           paper.pdf, METHODS, REPRODUCE, BENCH, SUBMISSIONS, shot lists, gate config; project page (index.html, zoom.html, *.js), figures/
+docs/           METHODS, REPRODUCE, BENCH, SUBMISSIONS, shot lists, gate config; project page (index.html, zoom.html, *.js), figures/
 vendor/starter  challenge starter kit (cloned by make vendor, not tracked)
 ```
 
