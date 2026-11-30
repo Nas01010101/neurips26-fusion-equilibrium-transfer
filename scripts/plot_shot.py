@@ -4,7 +4,7 @@ Each cache file holds, per EFIT frame: psirz (n, 65, 65) on R in [0.06, 2.0] m a
 q95 (n,), betaN (n,) and the vertical shift z_shift (n,) in metres.
 scripts/infer.sh writes these under $RUNS/infer/; T<N>V/ holds the submitted MAST flux of Final N.
 
-Run: .venv/bin/python examples/plot_shot.py RUNS/infer/T1V/shot_0000.npz [--frame 20] [--out shot.png]
+Run: .venv/bin/python scripts/plot_shot.py RUNS/infer/T1V/shot_0000.npz [--frame 20] [--out shot.png]
 """
 import argparse
 

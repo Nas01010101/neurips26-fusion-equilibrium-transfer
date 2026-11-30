@@ -164,8 +164,7 @@ src/fusion_eq/
   te_check*.py, mast_bench.py       Thomson Te checks on MAST predictions (no labels)
   final_gate.py                     upload checks for a built Final
   make_submission.py, submit.py, swap_mast.py   npz writer and submission assembly
-scripts/        train.sh and infer.sh entrypoints; figures.py, animations.py; npzcmp.py, global_scale.py
-examples/       plot_shot.py: load and plot one predicted shot
+scripts/        train.sh and infer.sh entrypoints; plot_shot.py, figures.py, animations.py; npzcmp.py, global_scale.py
 tests/          pytest suite
 weights/        ridge, closure and twin pickles; hashes in docs/weights.sha256
 docs/           paper.pdf, METHODS, REPRODUCE, BENCH, SUBMISSIONS, shot lists, gate config; project page (index.html, zoom.html, *.js), figures/
@@ -174,7 +173,7 @@ vendor/starter  challenge starter kit (cloned by make vendor, not tracked)
 
 Plot one predicted shot from a solved cache, and rebuild the figures in `docs/figures`:
 ```
-.venv/bin/python examples/plot_shot.py $RUNS/infer/T1V/shot_0000.npz --frame 20 --out shot.png
+.venv/bin/python scripts/plot_shot.py $RUNS/infer/T1V/shot_0000.npz --frame 20 --out shot.png
 .venv/bin/python scripts/figures.py
 .venv/bin/python scripts/animations.py
 ```
